@@ -43,7 +43,14 @@ jobs:
           cache: 'gradle'
 
       - name: build-release
-        run: ./gradlew assembleRelease
+        env:
+          ORG_GRADLE_PROJECT_GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+        run: |
+          if [[ -z "${ORG_GRADLE_PROJECT_GOOGLE_MAPS_API_KEY//[[:space:]]/}" ]]; then
+            echo "::error::The GOOGLE_MAPS_API_KEY repository secret is missing or blank."
+            exit 1
+          fi
+          ./gradlew assembleRelease
 
       - name: debug firebase service account
         run: |
@@ -85,7 +92,14 @@ jobs:
           versionCode: ${{github.run_number}}
 
       - name: assemble release bundle
-        run: ./gradlew bundleRelease
+        env:
+          ORG_GRADLE_PROJECT_GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+        run: |
+          if [[ -z "${ORG_GRADLE_PROJECT_GOOGLE_MAPS_API_KEY//[[:space:]]/}" ]]; then
+            echo "::error::The GOOGLE_MAPS_API_KEY repository secret is missing or blank."
+            exit 1
+          fi
+          ./gradlew bundleRelease
 
       - name: sign release
         uses: r0adkll/sign-android-release@v1
